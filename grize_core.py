@@ -1,7 +1,5 @@
-# Grize PCC V5 - version simple
-import sqlite3, json, os, re, glob
+import sqlite3, os
 from datetime import datetime
-
 DB="grize.db"
 EXPORT_DIR="exports"
 os.makedirs(EXPORT_DIR, exist_ok=True)
@@ -23,27 +21,3 @@ def log(notion, op, src, cible, imP=""):
     else: nid=r[0]
     cur.execute("INSERT INTO operations VALUES (NULL,?,?,?,?,?,?,?,?)",(nid,op,src,cible,imP,"A",datetime.now().strftime("%H:%M"),""))
     con.commit(); con.close()
-
-def voir(notion):
-    con=sqlite3.connect(DB); cur=con.cursor()
-    cur.execute("SELECT id FROM notions WHERE nom=?",(notion,))
-    r=cur.fetchone()
-    if not r: return []
-    cur.execute("SELECT op_code, src, cible FROM operations WHERE notion_id=?", (r[0],))
-    return cur.fetchall()
-
-if __name__ == "__main__":
-    while True:
-        print("\n--- MENU V5 SIMPLE ---")
-        print("1.Construire 2.Voir 3.Graphe 4.Quitter")
-        c=input("> ")
-        if c=="1":
-            n=input("Notion ex:pavé > ") or "pavé"
-            s=input(f"Source [{n}] > ") or n
-            ci=input("Cible ex:plage > ") or "plage"
-            op=input("Op γ1/ρ3/θ5/R/θ3 [ρ3] > ") or "ρ3"
-            imp=input("im(P)? > ") or ""
-            log(n,op,s,ci,imp)
-        elif c=="2":
-            print(voir(input("Notion? > ")))
-        elif c=="4": break
